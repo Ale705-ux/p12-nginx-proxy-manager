@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>practica8asir.es · Servicios</title>
+<meta name="description" content="Portal de servicios de practica8asir.es: Nginx Proxy Manager, Uptime Kuma y osTicket.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238B1E3F'/%3E%3Cpath d='M18 22h28M18 32h28M18 42h18' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0c0a0f; --bg2:#15111a; --line:rgba(255,255,255,.08);
+    --txt:#f3eef2; --muted:#a79aa5;
+    --granate:#8B1E3F; --rosa:#e0577f; --rosa2:#f4a3bb;
+    --ok:#2ecc71; --ko:#ff5d5d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+    background:var(--bg); color:var(--txt); overflow-x:hidden;
+    display:flex; flex-direction:column; min-height:100vh;
+  }
+  /* fondo animado: cuadrícula + manchas de luz */
+  .fondo{position:fixed;inset:0;z-index:-2;overflow:hidden;perspective:700px}
+  .rejilla{
+    position:absolute;left:-50%;right:-50%;top:35%;height:160%;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:48px 48px;transform-origin:50% 0;
+    transform:rotateX(62deg) translate3d(0,0,0);
+    animation:avance 4s linear infinite;will-change:transform;
+    -webkit-mask-image:linear-gradient(to bottom,transparent,#000 15%,#000 55%,transparent);
+            mask-image:linear-gradient(to bottom,transparent,#000 15%,#000 55%,transparent);
+  }
+  @keyframes avance{to{transform:rotateX(62deg) translate3d(0,48px,0)}}
+  .mancha{position:absolute;border-radius:50%;will-change:transform;animation:flota 20s ease-in-out infinite alternate}
+  .m1{width:900px;height:900px;background:radial-gradient(circle,rgba(139,30,63,.55),transparent 65%);top:-420px;left:-380px}
+  .m2{width:760px;height:760px;background:radial-gradient(circle,rgba(90,43,140,.45),transparent 65%);bottom:-360px;right:-320px;animation-delay:-7s}
+  .m3{width:560px;height:560px;background:radial-gradient(circle,rgba(224,87,127,.16),transparent 65%);top:30%;left:50%;animation-delay:-13s}
+  @keyframes flota{to{transform:translate3d(60px,40px,0) scale(1.08)}}
+
+  header{max-width:1100px;width:100%;margin:0 auto;padding:28px 24px;display:flex;align-items:center;justify-content:space-between}
+  .marca{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.02em}
+  .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--granate),var(--rosa));display:grid;place-items:center;box-shadow:0 0 24px rgba(224,87,127,.45)}
+  .reloj{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem}
+
+  main{flex:1;max-width:1100px;width:100%;margin:0 auto;padding:30px 24px 60px}
+  .hero{text-align:center;margin:30px 0 56px}
+  .etiqueta{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);color:var(--muted);font-size:.85rem;animation:entra .8s both}
+  .etiqueta i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(46,204,113,.6);animation:latido 2s infinite}
+  @keyframes latido{70%{box-shadow:0 0 0 10px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+  h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;margin:20px 0 14px;font-weight:800;letter-spacing:-.02em;animation:entra .8s .1s both}
+  h1 span{background:linear-gradient(90deg,var(--rosa2),var(--rosa),#b58cff,var(--rosa2));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 8s linear infinite}
+  @keyframes brillo{to{background-position:300% 0}}
+  .sub{color:var(--muted);max-width:620px;margin:0 auto;font-size:1.08rem;line-height:1.6;animation:entra .8s .2s both}
+  @keyframes entra{from{opacity:0;transform:translateY(18px)}}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+  .card{
+    position:relative;display:flex;flex-direction:column;gap:14px;padding:26px;border-radius:18px;
+    background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+    border:1px solid var(--line);color:inherit;text-decoration:none;overflow:hidden;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .35s;
+    animation:entra .7s both;
+  }
+  .card:nth-child(1){animation-delay:.55s}.card:nth-child(2){animation-delay:.7s}.card:nth-child(3){animation-delay:.85s}
+  .card::before{ /* borde de luz que sigue al ratón */
+    content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+    background:radial-gradient(260px circle at var(--x,50%) var(--y,0%),var(--rosa),transparent 60%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+    opacity:0;transition:opacity .3s;
+  }
+  .card:hover{transform:translateY(-6px);border-color:rgba(224,87,127,.35);box-shadow:0 18px 50px -18px rgba(224,87,127,.45)}
+  .card:hover::before{opacity:1}
+  .card:focus-visible{outline:2px solid var(--rosa);outline-offset:3px}
+  .top{display:flex;align-items:center;justify-content:space-between}
+  .icono{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(224,87,127,.12);color:var(--rosa2)}
+  .icono svg{width:28px;height:28px}
+  .estado{display:flex;align-items:center;gap:7px;font-size:.8rem;color:var(--muted)}
+  .estado i{width:8px;height:8px;border-radius:50%;background:#777;transition:background .3s}
+  .estado.ok i{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  .estado.ko i{background:var(--ko)}
+  .card h2{font-size:1.3rem;font-weight:700}
+  .card p{color:var(--muted);line-height:1.55;font-size:.95rem;flex:1}
+  .url{display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid var(--line);font-family:ui-monospace,Consolas,monospace;font-size:.78rem;color:var(--rosa2);gap:8px;overflow-wrap:anywhere}
+  .flecha{transition:transform .3s}
+  .card:hover .flecha{transform:translateX(5px)}
+
+  .infra{margin-top:56px;padding:22px 26px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.02);display:flex;flex-wrap:wrap;gap:18px 34px;justify-content:center;color:var(--muted);font-size:.9rem;animation:entra .7s 1s both}
+  .infra b{color:var(--txt);font-weight:600}
+
+  .esquema{margin:0 0 40px;padding:28px 26px 22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));animation:entra .7s .3s both}
+  .esquema h3{font-size:1.35rem;margin-bottom:6px}
+  .esquema .lead{color:var(--muted);font-size:.95rem;margin-bottom:18px}
+  .esquema svg{width:100%;height:auto;display:block}
+  .esquema .caja{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.18);stroke-width:1.2}
+  .esquema .caja.acento{fill:rgba(139,30,63,.28);stroke:var(--rosa)}
+  .esquema .zona{fill:none;stroke:rgba(255,255,255,.16);stroke-dasharray:6 6}
+  .esquema .zona.interna{stroke:rgba(181,140,255,.5)}
+  .esquema text{fill:var(--txt);font-family:inherit;font-size:14px}
+  .esquema .t{font-weight:700;font-size:15px}
+  .esquema .m{fill:var(--muted);font-size:12px}
+  .esquema .z{fill:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+  .esquema .ruta{fill:none;stroke:rgba(255,255,255,.14);stroke-width:2}
+  .esquema .flujo{fill:none;stroke:var(--rosa);stroke-width:2;stroke-dasharray:6 10;opacity:.55}
+  .esquema .flujo.v{stroke:#b58cff}
+  .esquema .flujo.d{stroke:#7fd1ff;stroke-dasharray:3 7}
+  .esquema .paquete{fill:var(--rosa2);filter:drop-shadow(0 0 4px rgba(244,163,187,.8))}
+  .esquema .paquete[data-ruta="r-dns"]{fill:#7fd1ff;filter:drop-shadow(0 0 4px rgba(127,209,255,.8))}
+  .esquema .paquete[data-ruta="r-db"]{fill:#b58cff;filter:drop-shadow(0 0 4px rgba(181,140,255,.8))}
+  .esquema .pulso{animation:pulso 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes pulso{50%{opacity:.55}}
+  .pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:18px}
+  .paso{display:flex;gap:12px;align-items:flex-start;color:var(--muted);font-size:.9rem;line-height:1.5}
+  .paso b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--granate);color:#fff;font-size:.8rem}
+  .paso strong{color:var(--txt);font-weight:600}
+  footer{text-align:center;padding:26px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+  footer b{color:var(--rosa2);font-weight:600}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="fondo" aria-hidden="true"><div class="rejilla"></div><div class="mancha m1"></div><div class="mancha m2"></div><div class="mancha m3"></div></div>
+
+<header>
+  <div class="marca">
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg></div>
+    practica8asir.es
+  </div>
+  <div class="reloj" id="reloj"></div>
+</header>
+
+<main>
+  <section class="hero">
+    <span class="etiqueta"><i></i> Infraestructura en contenedores</span>
+    <h1>Portal de <span>servicios</span></h1>
+    <p class="sub">Todos los servicios se publican a través de un proxy inverso con certificados de Let's Encrypt. Elige uno para acceder.</p>
+  </section>
+
+  <section class="esquema" aria-label="Esquema de funcionamiento">
+    <h3>Cómo funciona</h3>
+    <p class="lead">Recorrido de una petición desde el navegador hasta el contenedor que la atiende.</p>
+    <svg viewBox="0 0 1000 440" role="img" aria-label="El usuario consulta el DNS, llega por HTTPS al proxy inverso y este reenvía la petición al servicio correspondiente por una red interna; la base de datos está en una red aislada.">
+      <path class="ruta" id="r-dns" d="M105 205 L105 110"/>
+      <path class="ruta" id="r-npm" d="M180 245 L330 245"/>
+      <path class="ruta" id="r-portal" d="M470 245 C520 245 520 150 575 150"/>
+      <path class="ruta" id="r-kuma" d="M470 245 C520 245 520 225 575 225"/>
+      <path class="ruta" id="r-ost" d="M470 245 C520 245 520 300 575 300"/>
+      <path class="ruta" id="r-adm" d="M470 245 C520 245 520 375 575 375"/>
+      <path class="ruta" id="r-db" d="M735 300 L800 300"/>
+      <path class="flujo d" d="M105 205 L105 110"/>
+      <path class="flujo" d="M180 245 L330 245"/>
+      <path class="flujo" d="M470 245 C520 245 520 150 575 150"/>
+      <path class="flujo" d="M470 245 C520 245 520 225 575 225"/>
+      <path class="flujo" d="M470 245 C520 245 520 300 575 300"/>
+      <path class="flujo" d="M470 245 C520 245 520 375 575 375"/>
+      <path class="flujo v" d="M735 300 L800 300"/>
+      <circle class="paquete" data-ruta="r-dns" r="5" cx="0" cy="0"/>
+      <circle class="paquete" data-ruta="r-npm" r="5" cx="0" cy="0"/>
+      <circle class="paquete" data-ruta="r-portal" r="5" cx="0" cy="0"/>
+      <circle class="paquete" data-ruta="r-kuma" r="5" cx="0" cy="0"/>
+      <circle class="paquete" data-ruta="r-ost" r="5" cx="0" cy="0"/>
+      <circle class="paquete" data-ruta="r-adm" r="5" cx="0" cy="0"/>
+      <circle class="paquete" data-ruta="r-db" r="5" cx="0" cy="0"/>
+
+      <rect class="caja" x="30" y="205" width="150" height="80" rx="12"/>
+      <text class="t" x="105" y="240" text-anchor="middle">Usuario</text>
+      <text class="m" x="105" y="262" text-anchor="middle">navegador · HTTPS</text>
+      <rect class="caja" x="20" y="40" width="250" height="70" rx="12"/>
+      <text class="t" x="145" y="69" text-anchor="middle">DNS</text>
+      <text class="m" x="145" y="91" text-anchor="middle">nombre de dominio → servidor</text>
+      <rect class="zona" x="300" y="60" width="680" height="370" rx="16"/>
+      <text class="z" x="318" y="84">Servidor</text>
+      <rect class="caja acento pulso" x="330" y="195" width="140" height="100" rx="12"/>
+      <text class="t" x="400" y="232" text-anchor="middle">Proxy inverso</text>
+      <text class="m" x="400" y="254" text-anchor="middle">HTTP → HTTPS</text>
+      <text class="m" x="400" y="272" text-anchor="middle">TLS Let's Encrypt</text>
+      <rect class="zona" x="555" y="95" width="190" height="320" rx="14"/>
+      <text class="z" x="650" y="116" text-anchor="middle">red de servicios</text>
+      <rect class="caja" x="575" y="127" width="160" height="46" rx="10"/>
+      <text x="655" y="147" text-anchor="middle">Portal</text><text class="m" x="655" y="164" text-anchor="middle">esta página</text>
+      <rect class="caja" x="575" y="202" width="160" height="46" rx="10"/>
+      <text x="655" y="222" text-anchor="middle">Uptime Kuma</text><text class="m" x="655" y="239" text-anchor="middle">monitorización</text>
+      <rect class="caja" x="575" y="277" width="160" height="46" rx="10"/>
+      <text x="655" y="297" text-anchor="middle">osTicket</text><text class="m" x="655" y="314" text-anchor="middle">soporte</text>
+      <rect class="caja" x="575" y="352" width="160" height="46" rx="10"/>
+      <text x="655" y="372" text-anchor="middle">Nginx Proxy Manager</text><text class="m" x="655" y="389" text-anchor="middle">panel del proxy</text>
+      <rect class="zona interna" x="785" y="240" width="185" height="120" rx="14"/>
+      <text class="z" x="877" y="262" text-anchor="middle">red aislada</text>
+      <rect class="caja" x="800" y="277" width="155" height="46" rx="10"/>
+      <text x="877" y="305" text-anchor="middle">Base de datos</text>
+      <text class="m" x="877" y="345" text-anchor="middle">sin salida a Internet</text>
+    </svg>
+    <div class="pasos">
+      <div class="paso"><b>1</b><span><strong>DNS.</strong> Cada subdominio apunta al servidor que aloja los servicios.</span></div>
+      <div class="paso"><b>2</b><span><strong>Entrada única.</strong> Solo el proxy está expuesto a Internet y todo el tráfico se fuerza a HTTPS.</span></div>
+      <div class="paso"><b>3</b><span><strong>Proxy inverso.</strong> El proxy descifra la conexión y, según el nombre, la envía al servicio que corresponde.</span></div>
+      <div class="paso"><b>4</b><span><strong>Servicios aislados.</strong> Cada servicio va en su contenedor sin acceso directo desde fuera; los datos, en una red aislada.</span></div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <a class="card" href="https://npm.practica8asir.es" data-check="https://npm.practica8asir.es">
+      <div class="top">
+        <div class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div>
+        <div class="estado"><i></i><span>comprobando…</span></div>
+      </div>
+      <h2>Nginx Proxy Manager</h2>
+      <p>Proxy inverso de la infraestructura: publica cada servicio con su nombre y gestiona los certificados SSL.</p>
+      <div class="url">npm.practica8asir.es <span class="flecha">→</span></div>
+    </a>
+
+    <a class="card" href="https://ukuma.practica8asir.es" data-check="https://ukuma.practica8asir.es">
+      <div class="top">
+        <div class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></div>
+        <div class="estado"><i></i><span>comprobando…</span></div>
+      </div>
+      <h2>Uptime Kuma</h2>
+      <p>Monitorización de disponibilidad: vigila que los servicios respondan y avisa cuando alguno cae.</p>
+      <div class="url">ukuma.practica8asir.es <span class="flecha">→</span></div>
+    </a>
+
+    <a class="card" href="https://osticket.practica8asir.es" data-check="https://osticket.practica8asir.es">
+      <div class="top">
+        <div class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 012-2h12a2 2 0 012 2v3a2 2 0 000 4v3a2 2 0 01-2 2H6a2 2 0 01-2-2v-3a2 2 0 000-4z"/><path d="M9 9h6M9 15h4"/></svg></div>
+        <div class="estado"><i></i><span>comprobando…</span></div>
+      </div>
+      <h2>osTicket</h2>
+      <p>Centro de soporte: gestión de incidencias para el equipo técnico. Acceso directo al panel de empleados.</p>
+      <div class="url">osticket.practica8asir.es <span class="flecha">→</span></div>
+    </a>
+  </section>
+
+
+
+  <section class="infra">
+    <span><b>Proxy</b> Nginx Proxy Manager</span>
+    <span><b>TLS</b> Let's Encrypt</span>
+    <span><b>Contenedores</b> Docker Compose</span>
+    <span><b>Red</b> interna aislada</span>
+  </section>
+</main>
+
+<footer><b>Alejandro Padilla Acedo</b> · 2º ASIR · IES Politécnico Jesús Marín · P12. SRI &amp; SAD</footer>
+
+<script>
+  // reloj
+  const r = document.getElementById('reloj');
+  const tick = () => r.textContent = new Date().toLocaleString('es-ES', {weekday:'long', hour:'2-digit', minute:'2-digit'});
+  tick(); setInterval(tick, 30000);
+
+  // brillo del borde siguiendo al ratón
+  document.querySelectorAll('.card').forEach(c => c.addEventListener('pointermove', e => {
+    const b = c.getBoundingClientRect();
+    c.style.setProperty('--x', (e.clientX - b.left) + 'px');
+    c.style.setProperty('--y', (e.clientY - b.top) + 'px');
+  }));
+
+  // estado de cada servicio: si el servidor responde, el punto se pone verde
+  document.querySelectorAll('[data-check]').forEach(async c => {
+    const est = c.querySelector('.estado'), txt = est.querySelector('span');
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 6000);
+    try {
+      await fetch(c.dataset.check, {mode:'no-cors', cache:'no-store', signal:ctrl.signal});
+      est.classList.add('ok'); txt.textContent = 'en línea';
+    } catch { est.classList.add('ko'); txt.textContent = 'sin respuesta'; }
+    clearTimeout(t);
+  });
+
+  // paquetes del esquema: movimiento suave con requestAnimationFrame
+  (() => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const conf = {'r-dns':[2600,0,true],'r-npm':[1700,0],'r-portal':[1900,200],'r-kuma':[1900,600],'r-ost':[1900,1000],'r-adm':[1900,1400],'r-db':[1300,300,true]};
+    const items = [...document.querySelectorAll('.paquete')].map(c => {
+      const ruta = document.getElementById(c.dataset.ruta), [dur, delay, ida] = conf[c.dataset.ruta];
+      return {c, ruta, len: ruta.getTotalLength(), dur, delay, ida};
+    });
+    const ease = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+    const frame = now => {
+      for (const it of items) {
+        let t = ((now + it.dur * 10 - it.delay) % it.dur) / it.dur;
+        if (it.ida) t = t < .5 ? t * 2 : 2 - t * 2;   // ida y vuelta (DNS y base de datos)
+        const p = it.ruta.getPointAtLength(it.len * ease(t));
+        it.c.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+      }
+      requestAnimationFrame(frame);
+    };
+    if (reduce) items.forEach(it => { const p = it.ruta.getPointAtLength(it.len/2); it.c.setAttribute('transform', `translate(${p.x} ${p.y})`); });
+    else requestAnimationFrame(frame);
+  })();
+</script>
+</body>
+</html>
