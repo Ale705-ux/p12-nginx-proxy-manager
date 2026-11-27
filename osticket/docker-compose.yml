@@ -1,0 +1,52 @@
+# ~/stacks/osticket/docker-compose.yml - osTicket + MariaDB
+services:
+  osticket:
+    image: hlhd/osticket:latest
+    container_name: osticket
+    restart: unless-stopped
+    environment:
+      DB_HOST: osticket-db
+      DB_NAME: osticket
+      DB_USER: osticket
+      DB_PASS: ${DB_PASS}
+      INSTALL_NAME: Soporte practica8asir
+      INSTALL_EMAIL: soporte@practica8asir.es
+      INSTALL_SECRET: ${INSTALL_SECRET}
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASS: ${ADMIN_PASS}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_FIRSTNAME: Alejandro
+      ADMIN_LASTNAME: Padilla
+      TRUSTED_PROXIES: 172.16.0.0/12
+      TZ: Europe/Madrid
+    depends_on:
+      osticket-db:
+        condition: service_healthy
+    networks:
+      - proxy
+      - backend
+
+  osticket-db:
+    image: mariadb:11
+    container_name: osticket-db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: osticket
+      MARIADB_USER: osticket
+      MARIADB_PASSWORD: ${DB_PASS}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS}
+    volumes:
+      - ./db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - backend
+
+networks:
+  proxy:
+    external: true
+  backend:
+    internal: true
