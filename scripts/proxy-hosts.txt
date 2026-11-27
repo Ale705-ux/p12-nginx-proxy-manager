@@ -1,0 +1,9 @@
+Proxy hosts creados en Nginx Proxy Manager (todos con Let's Encrypt, Force SSL y HTTP/2)
+
+Dominio                                   Destino (scheme://host:puerto)   Notas
+npm.practica8asir.es                      http://npm:81                     Block Common Exploits, Websockets
+ukuma.practica8asir.es                    http://uptime-kuma:3001           Websockets (obligatorio para Kuma)
+osticket.practica8asir.es                 http://osticket:8080              Advanced: npm-advanced.conf (302 a /scp/)
+practica8asir.es, www.practica8asir.es    http://portal:80                  Portal de servicios
+
+Registros DNS en Nominalia (A -> IP del VPS): @ , npm , ukuma , osticket ; www es CNAME de @.
