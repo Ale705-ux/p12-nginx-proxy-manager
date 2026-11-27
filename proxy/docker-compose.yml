@@ -1,0 +1,21 @@
+# ~/stacks/proxy/docker-compose.yml - Nginx Proxy Manager
+services:
+  npm:
+    image: jc21/nginx-proxy-manager:2.16.0
+    container_name: npm
+    restart: unless-stopped
+    ports:
+      - "80:80"              # HTTP: redirección a HTTPS y reto HTTP-01 de Let's Encrypt
+      - "443:443"            # HTTPS: todo el tráfico de los servicios publicados
+      - "127.0.0.1:81:81"    # panel de administración, solo en local (túnel SSH)
+    volumes:
+      - ./data:/data
+      - ./letsencrypt:/etc/letsencrypt
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
