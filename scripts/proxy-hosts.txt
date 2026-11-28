@@ -7,3 +7,10 @@ osticket.practica8asir.es                 http://osticket:8080              Adva
 practica8asir.es, www.practica8asir.es    http://portal:80                  Portal de servicios
 
 Registros DNS en Nominalia (A -> IP del VPS): @ , npm , ukuma , osticket ; www es CNAME de @.
+
+Dominios actuales (Erebor Systems, ereborsystems.com). Mismos destinos y opciones:
+npm.infra.ereborsystems.com               http://npm:81
+ukuma.infra.ereborsystems.com             http://uptime-kuma:3001
+osticket.infra.ereborsystems.com          http://osticket:8080
+infra.ereborsystems.com                   http://portal:80
+DNS: A infra -> VPS y comodin *.infra -> VPS.
