@@ -1,4 +1,4 @@
-# Manual de despliegue · osTicket, Uptime Kuma y portal detrás de Nginx Proxy Manager
+# Manual de despliegue · Nginx Proxy Manager y los servicios que publica (osTicket, Uptime Kuma y portal)
 
 Este manual explica cómo se ha montado la infraestructura dockerizada del ejercicio 12: qué hace cada fichero, en qué orden se despliega y por qué se hace así. Se puede repetir desde cero en un servidor con Docker.
 
@@ -14,7 +14,7 @@ Este manual explica cómo se ha montado la infraestructura dockerizada del ejerc
 8. [Paso 6: el portal](#8-paso-6-el-portal)
 9. [Paso 7: los proxy hosts en NPM](#9-paso-7-los-proxy-hosts-en-npm)
 10. [Mantenimiento: reiniciar sin tirar los demás](#10-mantenimiento-reiniciar-sin-tirar-los-demás)
-11. [Problemas habituales](#11-problemas-habituales)
+11. [⚠️ Avisos: errores habituales](#11-️-avisos-errores-que-me-encontré)
 
 ---
 
@@ -139,8 +139,6 @@ location = / {
 cd ~/stacks/portal && docker compose up -d
 ```
 
-> Si los ficheros se copian desde Windows con `scp`, pueden llegar con permisos que nginx no puede leer (error **403 Forbidden**). Se arregla con `chmod -R a+rX ~/stacks/portal/html`.
-
 ## 9. Paso 7: los proxy hosts en NPM
 
 En **Hosts → Proxy Hosts → Add Proxy Host** se crea uno por servicio. Todos llevan certificado de Let's Encrypt, *Force SSL* y *HTTP/2* en la pestaña SSL:
@@ -171,16 +169,46 @@ Cada stack es independiente; lo único compartido es NPM, que es la puerta de to
 
 Para ver el estado: `docker compose ps` (el stack actual) o `docker ps --format 'table {{.Names}}\t{{.Status}}'` (todo el servidor).
 
-## 11. Problemas habituales
+## 11. ⚠️ Avisos: errores que me encontré
 
-| Síntoma | Causa y solución |
-|---|---|
-| *Internal Error* al pedir el certificado en NPM | El registro DNS aún no existe o no apunta al VPS. Comprobarlo con `nslookup` y repetir. |
-| `ERR_SSL_UNRECOGNIZED_NAME_ALERT` | El DNS ya funciona, pero ese dominio aún no tiene certificado en NPM. |
-| `502 Bad Gateway` | El contenedor de destino está parado, o no está en la red `proxy`, o el puerto del Forward es incorrecto. |
-| Proxy host en rojo (*Offline*) en NPM | NPM no encuentra el contenedor de destino: comprobar `docker ps -a` y arrancarlo. |
-| osTicket se queda esperando | MariaDB no ha pasado su `healthcheck`: ver `docker compose logs osticket-db`. |
-| No se puede entrar al panel de NPM | Usar el túnel SSH del paso 3 y reactivar el proxy host desde ahí. |
+Esta sección reúne, aparte del manual, los errores que me encontré durante el despliegue. Cada aviso dice qué se ve, por qué pasa y cómo se soluciona, para reconocerlo rápido si vuelve a salir.
+
+> [!WARNING]
+> ***Internal Error* al pedir el certificado en NPM**
+>
+> **Causa y solución:** El registro DNS aún no existe o no apunta al VPS. Comprobarlo con `nslookup` y repetir.
+
+> [!WARNING]
+> **`ERR_SSL_UNRECOGNIZED_NAME_ALERT`**
+>
+> **Causa y solución:** El DNS ya funciona, pero ese dominio aún no tiene certificado en NPM.
+
+> [!WARNING]
+> **`502 Bad Gateway`**
+>
+> **Causa y solución:** El contenedor de destino está parado, o no está en la red `proxy`, o el puerto del Forward es incorrecto.
+
+> [!WARNING]
+> **Proxy host en rojo (*Offline*) en NPM**
+>
+> **Causa y solución:** NPM no encuentra el contenedor de destino: comprobar `docker ps -a` y arrancarlo.
+
+> [!WARNING]
+> **osTicket se queda esperando**
+>
+> **Causa y solución:** MariaDB no ha pasado su `healthcheck`: ver `docker compose logs osticket-db`.
+
+> [!WARNING]
+> **No se puede entrar al panel de NPM**
+>
+> **Causa y solución:** Usar el túnel SSH del paso 3 y reactivar el proxy host desde ahí.
+
+> [!WARNING]
+> **403 Forbidden en el portal**
+>
+> **Por qué pasa:** al copiar los ficheros desde Windows con `scp`, la carpeta puede llegar con permisos que el usuario de nginx no puede leer.
+>
+> **Solución:** `chmod -R a+rX ~/stacks/portal/html`.
 
 ---
 

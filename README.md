@@ -1,6 +1,6 @@
-# p12-osticket-docker · Infraestructura dockerizada con Nginx Proxy Manager
+# p12-nginx-proxy-manager · Infraestructura dockerizada detrás de Nginx Proxy Manager
 
-Infraestructura completa con **Docker Compose** en un VPS, publicada con HTTPS a través de **Nginx Proxy Manager** (NPM). Es el ejercicio 12 de la Práctica 12 de 2º ASIR (*SRI & SAD, qué bonita unión*).
+El centro de esta infraestructura es **Nginx Proxy Manager** (NPM): un proxy inverso con panel web que es la única puerta de entrada del servidor y gestiona los certificados HTTPS de todos los servicios. Detrás de él, cada servicio es un stack de **Docker Compose**. Es el ejercicio 12 de la Práctica 12 de 2º ASIR (*SRI & SAD, qué bonita unión*).
 
 | Servicio | Qué es | URL |
 |---|---|---|
@@ -16,7 +16,7 @@ Infraestructura completa con **Docker Compose** en un VPS, publicada con HTTPS a
 Cada servicio es un **stack** independiente: su propia carpeta con su `docker-compose.yml`. En el servidor viven en `~/stacks/`.
 
 ```
-p12-osticket-docker/
+p12-nginx-proxy-manager/
 ├── proxy/docker-compose.yml          Nginx Proxy Manager (única entrada: 80 y 443)
 ├── osticket/
 │   ├── docker-compose.yml            osTicket + MariaDB
