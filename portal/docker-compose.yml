@@ -1,4 +1,4 @@
-# ~/stacks/portal/docker-compose.yml - Portal de servicios en practica8asir.es
+# ~/stacks/portal/docker-compose.yml - Portal de la infraestructura NPM en infra.ereborsystems.com (antes practica8asir.es)
 services:
   portal:
     image: nginx:alpine
