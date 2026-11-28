@@ -1,5 +1,13 @@
 # Manual de despliegue · Nginx Proxy Manager y los servicios que publica (osTicket, Uptime Kuma y portal)
 
+> **Dominios actualizados (noviembre de 2026).** Este despliegue se hizo con los dominios de la práctica, que son los que aparecen en los ficheros y en el manual. Ahora está publicado en el dominio de mi empresa, **ereborsystems.com** (Erebor Systems):
+>
+> - `practica8asir.es` → https://infra.ereborsystems.com
+> - `npm.practica8asir.es` → https://npm.infra.ereborsystems.com
+> - `ukuma.practica8asir.es` → https://ukuma.infra.ereborsystems.com
+> - `osticket.practica8asir.es` → https://osticket.infra.ereborsystems.com
+
+
 Este manual explica cómo se ha montado la infraestructura dockerizada del ejercicio 12: qué hace cada fichero, en qué orden se despliega y por qué se hace así. Se puede repetir desde cero en un servidor con Docker.
 
 **Índice**
@@ -149,6 +157,8 @@ En **Hosts → Proxy Hosts → Add Proxy Host** se crea uno por servicio. Todos 
 | `ukuma.practica8asir.es` | `http://uptime-kuma:3001` | Websockets (obligatorio para Kuma) |
 | `osticket.practica8asir.es` | `http://osticket:8080` | Advanced: `npm-advanced.conf` |
 | `practica8asir.es`, `www.practica8asir.es` | `http://portal:80` | |
+
+Con el dominio actual, los mismos proxy hosts se llaman `infra.ereborsystems.com` (portal) y `npm.infra.`, `ukuma.infra.` y `osticket.infra.ereborsystems.com`; el destino y las opciones no cambian.
 
 - **Forward Hostname** es el nombre del contenedor: NPM lo resuelve por la red `proxy`.
 - **Websockets** hace falta en las aplicaciones que actualizan la página en directo (Uptime Kuma y el propio panel de NPM).

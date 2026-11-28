@@ -1,13 +1,21 @@
 # p12-nginx-proxy-manager · Infraestructura dockerizada detrás de Nginx Proxy Manager
 
+> **Dominios actualizados (noviembre de 2026).** Este despliegue se hizo con los dominios de la práctica, que son los que aparecen en los ficheros y en el manual. Ahora está publicado en el dominio de mi empresa, **ereborsystems.com** (Erebor Systems):
+>
+> - `practica8asir.es` → https://infra.ereborsystems.com
+> - `npm.practica8asir.es` → https://npm.infra.ereborsystems.com
+> - `ukuma.practica8asir.es` → https://ukuma.infra.ereborsystems.com
+> - `osticket.practica8asir.es` → https://osticket.infra.ereborsystems.com
+
+
 El centro de esta infraestructura es **Nginx Proxy Manager** (NPM): un proxy inverso con panel web que es la única puerta de entrada del servidor y gestiona los certificados HTTPS de todos los servicios. Detrás de él, cada servicio es un stack de **Docker Compose**. Es el ejercicio 12 de la Práctica 12 de 2º ASIR (*SRI & SAD, qué bonita unión*).
 
 | Servicio | Qué es | URL |
 |---|---|---|
-| **osTicket** + MariaDB | Gestión de incidencias (tickets de soporte) | https://osticket.practica8asir.es |
-| **Uptime Kuma** | Monitorización: avisa si algún servicio se cae | https://ukuma.practica8asir.es |
-| **Portal** | Página de inicio con enlaces a los servicios | https://practica8asir.es |
-| **Nginx Proxy Manager** | Proxy inverso y certificados de Let's Encrypt | https://npm.practica8asir.es |
+| **osTicket** + MariaDB | Gestión de incidencias (tickets de soporte) | https://osticket.infra.ereborsystems.com |
+| **Uptime Kuma** | Monitorización: avisa si algún servicio se cae | https://ukuma.infra.ereborsystems.com |
+| **Portal** | Página de inicio con enlaces a los servicios | https://infra.ereborsystems.com |
+| **Nginx Proxy Manager** | Proxy inverso y certificados de Let's Encrypt | https://npm.infra.ereborsystems.com |
 
 **Manual paso a paso:** [MANUAL.md](MANUAL.md)
 
